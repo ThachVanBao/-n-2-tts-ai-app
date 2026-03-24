@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hồ sơ cá nhân | TTS AI</title>
+    <style>
+        /* Base styles matching the app theme */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", sans-serif; }
+        body {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Container & Layout */
+        .container {
+            width: 850px;
+            max-width: 100%;
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            overflow: hidden;
+            min-height: 550px;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 260px;
+            background: #f8f9fa;
+            border-right: 1px solid #eee;
+            padding: 30px 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+        .avatar-container {
+            position: relative;
+            width: 84px;
+            height: 84px;
+            margin: 0 auto 10px auto;
+            cursor: pointer;
+            border-radius: 50%;
+            border: 3px solid #667eea;
+            overflow: hidden;
+        }
+        .avatar-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .avatar-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 35%;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-weight: bold;
+        }
+        .avatar-container:hover .avatar-overlay {
+            opacity: 1;
+        }
+        .sidebar-header h3 { font-size: 18px; color: #333; margin-bottom: 5px; }
+        .sidebar-header p { font-size: 13px; color: #777; word-break: break-all; padding: 0 10px; }
+        
+        .menu-item {
+            padding: 15px 25px;
+            color: #555;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .menu-item:hover { background: #e9ecef; }
+        .menu-item.active {
+            background: #fff;
+            color: #667eea;
+            border-left-color: #667eea;
+            font-weight: bold;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding: 20px 25px;
+        }
+        .btn-back {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+        }
+        .btn-back:hover { text-decoration: underline; }
+
+        /* Main Content Styling */
+        .content {
+            flex: 1;
+            padding: 40px;
+            background: #fff;
+        }
+        .section-title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        
+        /* Form Elements */
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            transition: opacity 0.3s, transform 0.1s;
+            display: inline-block;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn:active { transform: scale(0.98); }
+
+        /* Usage Card Styling */
+        .usage-card {
+            background: #f8f9fa;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        .usage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .plan-badge {
+            background: #28a745;
+            color: #fff;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+        .progress-bar-container {
+            width: 100%;
+            height: 12px;
+            background: #e9ecef;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            width: 45%; /* Dummy data */
+            border-radius: 10px;
+            transition: width 1s ease-in-out;
+        }
+        .progress-text {
+            font-size: 13px;
+            color: #777;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Star Rating */
+        .star-rating .star { transition: color 0.2s; }
+        .star-rating .star:hover, .star-rating .star.hover { color: #f1c40f; }
+        .star-rating .star.selected { color: #f39c12; }
+
+        /* Tab Logic */
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Modal Payment Styles */
+        .modal-backdrop {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 9999;
+            justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: white; padding: 30px; border-radius: 20px; width: 90%; max-width: 700px;
+            text-align: center; position: relative; max-height: 90vh; overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); animation: fadeIn 0.3s ease;
+        }
+        .close-btn {
+            position: absolute; top: 15px; right: 20px; background: none; border: none;
+            font-size: 28px; cursor: pointer; color: #777; transition: 0.3s;
+        }
+        .close-btn:hover { color: #e74c3c; }
+        
+        .plan-options {
+            display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-bottom: 25px;
+        }
+        .plan-card {
+            flex: 1; min-width: 200px; border: 2px solid #ddd; padding: 20px; border-radius: 15px;
+            background: #f9f9f9; cursor: pointer; transition: all 0.3s; position: relative;
+        }
+        .plan-card:hover { border-color: #667eea; transform: translateY(-5px); box-shadow: 0 5px 15px rgba(102,126,234,0.3); }
+        .plan-card.active { border-color: #667eea; background: #f0f4ff; }
+        
+        .qr-section {
+            display: none; background: #e8f8f5; padding: 20px; border-radius: 10px;
+            border-left: 5px solid #2ecc71; text-align: left; margin-top: 20px; display: flex; gap: 20px; align-items: center;
+        }
+        @media (max-width: 600px) { .qr-section { flex-direction: column; text-align: center; } }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container { flex-direction: column; }
+            .sidebar { width: 100%; border-right: none; border-bottom: 1px solid #eee; }
+            .content { padding: 25px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <!-- Sidebar Navigation -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="avatar-container" onclick="document.getElementById('avatarUpload').click()" title="Đổi hình đại diện">
+                    <img src="https://ui-avatars.com/api/?name=User&background=667eea&color=fff&size=128" alt="Avatar" id="userAvatar">
+                    <div class="avatar-overlay">📷 Đổi</div>
+                </div>
+                <input type="file" id="avatarUpload" accept="image/*" style="display: none;">
+                <h3 id="userNameDisplay">Khách hàng</h3>
+                <p id="userEmailDisplay">Đang tải...</p>
+            </div>
+            
+            <div class="menu-item active" onclick="switchTab(event, 'info')">
+                👤 Thông tin cá nhân
+            </div>
+            <div class="menu-item" onclick="switchTab(event, 'usage')">
+                📊 Gói cước & Cấp bậc
+            </div>
+            <div class="menu-item" onclick="switchTab(event, 'security')">
+                🔒 Đổi mật khẩu
+            </div>
+            <div class="menu-item" onclick="switchTab(event, 'review')">
+                ⭐ Đánh giá ứng dụng
+            </div>
+
+            <div class="sidebar-footer">
+                <a href="index.html" class="btn-back">⬅ Quay lại trang chủ</a>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="content">
+            
+            <!-- Tab: Personal Info -->
+            <div id="tab-info" class="tab-content active">
+                <h2 class="section-title">Hồ sơ cá nhân</h2>
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label for="fullName">Họ và tên</label>
+                        <input type="text" id="fullName" placeholder="Nhập họ và tên đầy đủ" value="Khách hàng">
+                    </div>
+                    <div class="form-group">
+                        <label for="profileEmail">Địa chỉ Email</label>
+                        <input type="email" id="profileEmail" value="" readonly style="background: #f4f4f4; cursor: not-allowed; color: #777;" title="Email dùng để đăng nhập, không thể thay đổi">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Số điện thoại liên hệ</label>
+                        <input type="text" id="phone" placeholder="Nhập số điện thoại của bạn">
+                    </div>
+                    <button type="submit" class="btn">Lưu thông tin</button>
+                </form>
+            </div>
+
+            <!-- Tab: Usage & Plan Limit -->
+            <div id="tab-usage" class="tab-content">
+                <h2 class="section-title">Quản lý Gói cước</h2>
+                
+                <div class="usage-card">
+                    <div class="usage-header">
+                        <span style="font-size: 16px; font-weight: bold; color: #333;">Gói hiện tại</span>
+                        <span class="plan-badge" id="planBadge">MIỄN PHÍ</span>
+                    </div>
+                    <p style="font-size: 14px; color: #555; margin-bottom: 20px; line-height: 1.5;">
+                        Bạn đang sử dụng gói <strong>Mặc định (Free)</strong>. 
+                        Gói này cung cấp giới hạn 8.000 ký tự xử lý mỗi tháng phục vụ cho mục đích trải nghiệm.
+                    </p>
+                    
+                    <div style="margin-bottom: 8px; font-size: 14px; font-weight: bold; color: #333;">Tiến trình sử dụng tháng này:</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="usageProgress" style="width: 45%;"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span id="usageLabel">3.600 ký tự đã dùng</span>
+                        <strong>8.000 ký tự</strong>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 25px; padding: 20px; border: 1px dashed #ccc; border-radius: 10px;">
+                    <h3 style="margin-bottom: 8px; color: #333; font-size: 18px;">Bạn cần tạo nhiều file âm thanh hơn?</h3>
+                    <p style="color: #777; font-size: 14px; margin-bottom: 15px;">Mở khóa giới hạn tạo ký tự vô hạn, giọng đọc chất lượng phòng thu (Studio) bằng cách nâng cấp gói.</p>
+                    <button class="btn" style="background: #28a745;" onclick="openPaymentModal()">⭐ Nâng cấp tài khoản</button>
+                </div>
+            </div>
+
+            <!-- Tab: Security & Password -->
+            <div id="tab-security" class="tab-content">
+                <h2 class="section-title">Bảo mật tài khoản</h2>
+                <form id="passwordForm">
+                    <div class="form-group">
+                        <label for="currentPassword">Mật khẩu hiện tại</label>
+                        <input type="password" id="currentPassword" placeholder="Nhập mật khẩu đang sử dụng" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword">Mật khẩu mới</label>
+                        <input type="password" id="newPassword" placeholder="Nhập mật khẩu mới" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="confirmNewPassword">Xác nhận mật khẩu mới</label>
+                        <input type="password" id="confirmNewPassword" placeholder="Nhập lại mật khẩu mới" required>
+                    </div>
+                    <button type="submit" class="btn">Đổi mật khẩu</button>
+                </form>
+            </div>
+
+            <!-- Tab: Review & Feedback -->
+            <div id="tab-review" class="tab-content">
+                <h2 class="section-title">Đánh giá ứng dụng</h2>
+                <div style="background: #f8f9fa; padding: 25px; border-radius: 10px; border: 1px solid #eee;">
+                    <p style="margin-bottom: 15px; color: #555;">Xin vui lòng để lại những đóng góp của bạn để chúng tôi có thể cải thiện chất lượng dịch vụ tốt hơn.</p>
+                    <form id="reviewForm">
+                        <div class="form-group" style="text-align: center; margin-bottom: 20px;">
+                            <div class="star-rating" style="font-size: 35px; color: #ccc; cursor: pointer; display: flex; justify-content: center; gap: 10px; user-select: none;">
+                                <span class="star" data-value="1">★</span>
+                                <span class="star" data-value="2">★</span>
+                                <span class="star" data-value="3">★</span>
+                                <span class="star" data-value="4">★</span>
+                                <span class="star" data-value="5">★</span>
+                            </div>
+                            <input type="hidden" id="ratingValue" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="reviewContent">Nội dung đánh giá</label>
+                            <textarea id="reviewContent" rows="4" style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 15px; resize: vertical; transition: border-color 0.3s;" placeholder="Nhập ý kiến đánh giá của bạn tại đây..."></textarea>
+                        </div>
+                        <button type="submit" class="btn">Gửi đánh giá</button>
+                    </form>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <h3 style="margin-bottom: 15px; font-size: 18px; color: #333;">🕒 Lịch sử đánh giá của bạn</h3>
+                    <div id="myReviewsList" style="display: flex; flex-direction: column; gap: 15px;">
+                        <!-- Danh sách đánh giá sẽ render tại đây -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal-backdrop">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closePaymentModal()">&times;</button>
+            <h2 style="color: #667eea; margin-bottom: 15px;">🚀 Nâng cấp Gói Trả phí</h2>
+            <p style="color: #555; margin-bottom: 25px; font-size: 15px;">Chọn gói cước để sở hữu vô hạn ký tự và công nghệ đọc âm thanh AI nhanh nhất!</p>
+            
+            <div class="plan-options">
+                <div class="plan-card" onclick="selectPlan(this, '50000', 'Tháng')">
+                    <span style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #9b59b6; color: white; padding: 3px 15px; border-radius: 10px; font-size: 12px; font-weight: bold; white-space: nowrap;">Cơ bản</span>
+                    <h3 style="color: #9b59b6; margin-top: 10px;">Gói Tháng</h3>
+                    <h2 style="margin: 15px 0; color: #8e44ad;">50.000đ</h2>
+                    <ul style="font-size: 13px; color: #555; list-style: none; padding: 0; line-height: 2;">
+                        <li>🔥 <b>Vô hạn ký tự</b> trong 30 ngày</li>
+                        <li>✅ Giọng chuẩn phòng thu Studio</li>
+                    </ul>
+                </div>
+
+                <div class="plan-card active" onclick="selectPlan(this, '500000', 'Năm')">
+                    <span style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #e67e22; color: white; padding: 3px 15px; border-radius: 10px; font-size: 12px; font-weight: bold; white-space: nowrap;">Khuyên Dùng</span>
+                    <h3 style="color: #e67e22; margin-top: 10px;">Gói 1 Năm</h3>
+                    <h2 style="margin: 15px 0; color: #d35400;">500.000đ</h2>
+                    <ul style="font-size: 13px; color: #555; list-style: none; padding: 0; line-height: 2;">
+                        <li>🔥 <b>Mở khóa toàn bộ chức năng</b></li>
+                        <li>🎁 <b>Giảm giá tặng thêm 2 tháng</b></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="qrSection" class="qr-section">
+                <div>
+                    <img id="qrImage" src="" alt="Mã QR Thanh toán" style="width: 180px; height: 180px; border-radius: 10px; border: 2px solid #2ecc71; padding: 5px; background: white; object-fit: contain;">
+                </div>
+                <div>
+                    <h4 style="color: #27ae60; margin-bottom: 10px;">Quét mã QR qua ứng dụng Ngân hàng (MB/Momo)</h4>
+                    <p style="font-size: 14px; margin-bottom: 5px;">Ngân hàng: <b>MB Bank</b></p>
+                    <p style="font-size: 14px; margin-bottom: 5px;">Chủ tài khoản: <b>NGUYEN VAN ADMIN</b></p>
+                    <p style="font-size: 14px; margin-bottom: 5px;">Số Tài Khoản: <b style="color: #d35400; font-size: 16px;">123456789</b></p>
+                    <p style="font-size: 14px; margin-bottom: 5px;">Nội dung CK: <b style="color: #2980b9; background: #fff; padding: 2px 6px; border: 1px solid #ccc; border-radius: 5px;" id="qrContentText"></b></p>
+                    <p style="font-size: 12px; color: #7f8c8d; margin-top: 15px; font-style: italic;">Hệ thống sẽ ghi nhận và tự động gia hạn tài khoản sau 1-3 phút qua hệ thống API Banking tự động.</p>
+                </div>
+            </div>
+            
+            <button class="btn" style="width: 100%; margin-top: 20px; background: #34495e;" onclick="closePaymentModal()">Tôi đã chuyển khoản thành công</button>
+        </div>
+    </div>
+
+    <!-- Scripts for interactivity -->
+    <script>
+        /* ======== THANH TOÁN (QR PAYMENT API) ======== */
+        function openPaymentModal() {
+            document.getElementById("paymentModal").style.display = "flex";
+            
+            // Lấy email người dùng làm mã khách hàng
+            const userStr = localStorage.getItem("user");
+            let email = userStr ? JSON.parse(userStr).email : "KhachHang";
+            let cusCode = email.split('@')[0]; // vd: tranvanA@gmail -> tranvanA
+            
+            // Mặc định load gói Năm
+            generateQR('500000', `NangCap ${cusCode}`);
+        }
+
+        function closePaymentModal() {
+            document.getElementById("paymentModal").style.display = "none";
+        }
+
+        function selectPlan(element, price, planType) {
+            // Đổi class đồ họa của tab thẻ đang chọn
+            document.querySelectorAll('.plan-card').forEach(card => card.classList.remove('active'));
+            element.classList.add('active');
+            
+            const userStr = localStorage.getItem("user");
+            let email = userStr ? JSON.parse(userStr).email : "KhachHang";
+            let cusCode = email.split('@')[0];
+            
+            // Generate QR mới tùy số tiền
+            generateQR(price, `NangCap ${cusCode}`);
+        }
+
+        function generateQR(amount, description) {
+            document.getElementById("qrContentText").textContent = description;
+            
+            // Sử dụng mã nguồn API của VietQR.io để tạo QR động (Ví BIN MBBank = 970422)
+            const qrUrl = `https://img.vietqr.io/image/970422-123456789-compact2.jpg?amount=${amount}&addInfo=${encodeURIComponent(description)}&accountName=ADMIN`;
+            
+            document.getElementById("qrImage").src = qrUrl;
+        }
+
+        // Xử lý khi trang được load
+        document.addEventListener("DOMContentLoaded", () => {
+            // Lấy email từ localStorage (đã được lưu ở phiên đăng nhập)
+            const userStr = localStorage.getItem("user");
+            
+            if (userStr) {
+                const user = JSON.parse(userStr);
+                document.getElementById("userEmailDisplay").textContent = user.email;
+                document.getElementById("profileEmail").value = user.email;
+
+                // Tải Avatar từ localStorage (nếu người dùng đã từng đổi ảnh)
+                const savedAvatar = localStorage.getItem("avatar_" + user.email);
+                if (savedAvatar) {
+                    document.getElementById("userAvatar").src = savedAvatar;
+                } else if (user.email) {
+                    document.getElementById("userAvatar").src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.email)}&background=667eea&color=fff&size=128`;
+                }
+
+                // Nếu là admin, có thể hiên thị logo/badge admin ở đây
+                if (user.role === 'admin') {
+                    document.getElementById("planBadge").textContent = "ADMIN";
+                    document.getElementById("planBadge").style.background = "#dc3545"; // Đỏ
+                }
+            } else {
+                // Nếu chưa đăng nhập, đá về trang login
+                // window.location.href = "login.html"; // Tạm comment lại để bạn check code UI
+            }
+        });
+
+        // Xử lý chuyển đổi Tab
+        function switchTab(event, tabId) {
+            // Xóa class active của tất cả menu
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            // Xóa class active của tất cả nội dung tab
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Gán class active cho thẻ được click
+            event.currentTarget.classList.add('active');
+            // Hiển thị nội dung tương ứng
+            document.getElementById('tab-' + tabId).classList.add('active');
+            
+            if (tabId === 'review') {
+                loadMyReviews();
+            }
+        }
+
+        // Xử lý Form Cập nhật hồ sơ
+        document.getElementById("profileForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const newName = document.getElementById("fullName").value;
+            
+            // Cập nhật giao diện lập tức
+            document.getElementById("userNameDisplay").textContent = newName;
+            
+            // Tạo lại avatar dựa trên chữ cái đầu của tên (Nếu chưa upload ảnh thật)
+            const userStr = localStorage.getItem("user");
+            let user = {};
+            if (userStr) user = JSON.parse(userStr);
+
+            if (!localStorage.getItem("avatar_" + user?.email)) {
+                const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(newName)}&background=667eea&color=fff&size=128`;
+                document.getElementById("userAvatar").src = avatarUrl;
+            }
+            
+            alert("✅ Đã cập nhật thông tin cá nhân thành công!");
+        });
+
+        // Xử lý Xự kiện Upload Ảnh đại diện mới
+        document.getElementById("avatarUpload").addEventListener("change", function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const avatarData = event.target.result;
+                    // Cập nhật giao diện
+                    document.getElementById("userAvatar").src = avatarData;
+                    
+                    // Lưu cấu hình Avatar vào biến Local theo dạng base64
+                    const userStr = localStorage.getItem("user");
+                    if (userStr) {
+                        const user = JSON.parse(userStr);
+                        localStorage.setItem("avatar_" + user.email, avatarData);
+                    }
+                };
+                reader.readAsDataURL(file); // Chuyển file ảnh thành chuỗi mã hóa để lưu
+            }
+        });
+
+        // Xử lý Form Đổi mật khẩu
+        document.getElementById("passwordForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const oldPass = document.getElementById("currentPassword").value;
+            const newPass = document.getElementById("newPassword").value;
+            const confirmPass = document.getElementById("confirmNewPassword").value;
+
+            if (newPass.length < 6) {
+                alert("❌ Mật khẩu mới phải có ít nhất 6 ký tự!");
+                return;
+            }
+
+            if (newPass !== confirmPass) {
+                alert("❌ Mật khẩu xác nhận không khớp!");
+                return;
+            }
+            
+            alert("✅ Đã cập nhật mật khẩu mới thành công!");
+            document.getElementById("passwordForm").reset(); // Reset form nhập
+        });
+
+        // Xử lý Form Đánh giá
+        const stars = document.querySelectorAll('.star-rating .star');
+        const ratingInput = document.getElementById('ratingValue');
+        
+        stars.forEach(star => {
+            star.addEventListener('mouseover', function() {
+                const val = this.getAttribute('data-value');
+                stars.forEach(s => {
+                    s.classList.toggle('hover', s.getAttribute('data-value') <= val);
+                });
+            });
+            star.addEventListener('mouseout', function() {
+                stars.forEach(s => s.classList.remove('hover'));
+            });
+            star.addEventListener('click', function() {
+                const val = this.getAttribute('data-value');
+                ratingInput.value = val;
+                stars.forEach(s => {
+                    s.classList.toggle('selected', s.getAttribute('data-value') <= val);
+                });
+            });
+        });
+
+        document.getElementById('reviewForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const rating = ratingInput.value;
+            const content = document.getElementById('reviewContent').value;
+            
+            if (rating == 0) {
+                alert("⭐ Vui lòng chọn số sao đánh giá!");
+                return;
+            }
+            if (!content.trim()) {
+                alert("📝 Vui lòng nhập nội dung đánh giá!");
+                return;
+            }
+            
+            // Lưu đánh giá qua API Backend
+            fetch("http://localhost:5000/api/reviews", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + localStorage.getItem("token")
+                },
+                body: JSON.stringify({ rating, content })
+            })
+            .then(res => res.json())
+            .then(data => {
+                alert(`✅ Cảm ơn bạn đã đánh giá ${rating} sao!\nĐánh giá của bạn đã gửi đến Admin thành công.`);
+                this.reset();
+                ratingInput.value = 0;
+                stars.forEach(s => s.classList.remove('selected'));
+                loadMyReviews(); // Cập nhật lại danh sách sau khi gửi
+            })
+            .catch(err => {
+                alert("❌ Lỗi khi gửi đánh giá: " + err.message);
+            });
+        });
+
+        async function loadMyReviews() {
+            const list = document.getElementById("myReviewsList");
+            list.innerHTML = `<p style="text-align:center;">Đang tải...</p>`;
+            
+            try {
+                const res = await fetch("http://localhost:5000/api/reviews/me", {
+                    headers: { "Authorization": "Bearer " + localStorage.getItem("token") }
+                });
+                if (!res.ok) throw new Error("Không thể tải lịch sử đánh giá");
+                
+                const myReviews = await res.json();
+                
+                if (myReviews.length === 0) {
+                    list.innerHTML = `<p style="color: #777; font-style: italic; background: #fff; padding: 20px; border-radius: 8px; border: 1px dashed #ccc; text-align: center;">Bạn chưa gửi đánh giá nào cho chúng tôi.</p>`;
+                    return;
+                }
+                
+                list.innerHTML = myReviews.map(r => {
+                    let stars = "";
+                    for (let i = 1; i <= 5; i++) {
+                        stars += i <= r.rating ? `<span style="color:#f39c12; font-size:20px;">★</span>` : `<span style="color:#ccc; font-size:20px;">★</span>`;
+                    }
+                    const dateStr = new Date(r.createdAt).toLocaleString("vi-VN");
+                    
+                    let repliesHtml = '';
+                    const allReplies = r.replies || [];
+                    
+                    if (r.adminReply && allReplies.length === 0) {
+                        allReplies.push({
+                            sender: "admin",
+                            content: r.adminReply,
+                            createdAt: r.repliedAt || new Date()
+                        });
+                    }
+
+                    if (allReplies.length > 0) {
+                        repliesHtml = `<div style="margin-top: 15px; border-left: 2px solid #eee; padding-left: 15px; display:flex; flex-direction:column; gap:10px;">`;
+                        allReplies.forEach(rp => {
+                            const replyDate = new Date(rp.createdAt).toLocaleString("vi-VN");
+                            if (rp.sender === "admin") {
+                                repliesHtml += `
+                                    <div style="background: #f0f4ff; padding: 10px 15px; border-radius: 8px; align-self: flex-start; max-width: 85%; border: 1px solid #d0deff;">
+                                        <div style="font-weight: bold; color: #667eea; font-size: 12px; margin-bottom: 3px;">👑 Quản trị viên <span style="color:#999; font-weight:normal; margin-left:5px; font-size:10px;">(${replyDate})</span></div>
+                                        <p style="font-size: 14px; color: #444; margin:0; line-height: 1.5;">${rp.content}</p>
+                                    </div>
+                                `;
+                            } else {
+                                repliesHtml += `
+                                    <div style="background: #f8f9fa; padding: 10px 15px; border-radius: 8px; align-self: flex-end; max-width: 85%; border: 1px solid #eee;">
+                                        <div style="font-weight: bold; color: #555; font-size: 12px; margin-bottom: 3px; text-align:right;"><span style="color:#999; font-weight:normal; margin-right:5px; font-size:10px;">(${replyDate})</span> Bạn 👤</div>
+                                        <p style="font-size: 14px; color: #333; margin:0; line-height: 1.5; text-align:right;">${rp.content}</p>
+                                    </div>
+                                `;
+                            }
+                        });
+                        repliesHtml += `</div>`;
+                    }
+
+                    let replyForm = `
+                        <div style="margin-top: 15px; display: flex; gap: 10px;">
+                            <input type="text" id="userReply_${r.id}" placeholder="Phản hồi lại Admin..." style="flex:1; padding: 10px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px;">
+                            <button onclick="submitUserReply('${r.id}')" style="background:#667eea; color:white; border:none; padding:10px 15px; border-radius:8px; cursor:pointer; font-size:13px; font-weight:bold; transition:0.3s;">Gửi</button>
+                        </div>
+                    `;
+
+                    return `
+                        <div style="background: #fff; padding: 20px; border-radius: 10px; border: 1px solid #eee; border-left: 5px solid #f1c40f; box-shadow: 0 2px 10px rgba(0,0,0,0.02); display:flex; flex-direction:column;">
+                            <div style="display:flex; justify-content:space-between; align-items: center; margin-bottom: 8px;">
+                                <div>${stars}</div>
+                                <span style="font-size:13px; color:#999;">🕒 ${dateStr}</span>
+                            </div>
+                            <p style="color:#444; font-size:15px; line-height: 1.5; white-space: pre-wrap; margin-top: 5px;">${r.content}</p>
+                            ${repliesHtml}
+                            ${replyForm}
+                        </div>
+                    `;
+                }).join("");
+            } catch (err) {
+                list.innerHTML = `<p style="color: red; text-align: center;">Lỗi tải dữ liệu: ${err.message}</p>`;
+            }
+        }
+
+        async function submitUserReply(reviewId) {
+            const input = document.getElementById("userReply_" + reviewId);
+            if (!input || !input.value.trim()) {
+                alert("Vui lòng nhập nội dung!");
+                return;
+            }
+            
+            try {
+                const res = await fetch(`http://localhost:5000/api/reviews/${reviewId}/reply`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + localStorage.getItem("token")
+                    },
+                    body: JSON.stringify({ reply: input.value.trim() })
+                });
+                
+                if (!res.ok) throw new Error("Gửi phản hồi thất bại");
+                
+                input.value = "";
+                loadMyReviews(); // Tải lại danh sách
+            } catch(err) {
+                alert("Lỗi: " + err.message);
+            }
+        }
+    </script>
+</body>
+</html>

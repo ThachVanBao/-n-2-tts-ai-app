@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng nhập | TTS AI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .container {
+            width: 380px;
+            background: #fff;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .title {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .forgot-pwd {
+            text-align: right;
+            margin-top: 10px;
+        }
+
+        .forgot-pwd a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .forgot-pwd a:hover {
+            text-decoration: underline;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 20px 0;
+            position: relative;
+            color: #777;
+            font-size: 14px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 25%;
+            height: 1px;
+            background: #ddd;
+        }
+
+        .divider::before {
+            left: 0;
+        }
+
+        .divider::after {
+            right: 0;
+        }
+
+        .social-login {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn-social {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #fff;
+            color: #333;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.3s;
+        }
+
+        .btn-social:hover {
+            background: #f5f5f5;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        /* Modal Styles cho Quên mật khẩu */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            width: 380px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #777;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="title">🔐 Đăng nhập</div>
+        <div class="subtitle">Hệ thống TTS AI</div>
+
+        <form id="loginForm">
+
+            <div class="input-group">
+                <input type="email" id="email" placeholder="Email" required>
+            </div>
+
+            <div class="input-group">
+                <input type="password" id="password" placeholder="Mật khẩu" required>
+            </div>
+
+            <button type="submit" class="btn">Đăng nhập</button>
+            <div class="forgot-pwd">
+                <a href="#" onclick="openForgotPasswordModal(); return false;">Quên mật khẩu?</a>
+            </div>
+
+        </form>
+
+        <div class="divider">Hoặc đăng nhập bằng</div>
+
+        <div class="social-login">
+            <button class="btn-social btn-google" onclick="handleSocialLogin('Google')">
+                <img src="https://img.icons8.com/color/16/000000/google-logo.png" alt="Google"> Google
+            </button>
+            <button class="btn-social btn-facebook" onclick="handleSocialLogin('Facebook')">
+                <img src="https://img.icons8.com/color/16/000000/facebook-new.png" alt="Facebook"> Facebook
+            </button>
+        </div>
+
+        <div class="footer">
+            Chưa có tài khoản?
+            <a href="register.html">Đăng ký ngay</a>
+        </div>
+
+    </div>
+
+    <!-- Modal Quên Mật Khẩu -->
+    <div id="forgotPasswordModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeForgotPasswordModal()">&times;</span>
+            <div class="title" style="font-size: 20px; text-align: left; margin-bottom: 5px;">Khôi phục mật khẩu</div>
+            <p style="font-size: 14px; color: #777; margin-bottom: 20px;">Nhập email đã đăng ký và thiết lập mật khẩu
+                mới.</p>
+            <form id="forgotPasswordForm">
+                <div class="input-group">
+                    <input type="email" id="resetEmail" placeholder="Nhập Email" required>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="resetNewPassword" placeholder="Nhập Mật khẩu mới" required>
+                </div>
+                <button type="submit" class="btn" style="background: linear-gradient(135deg, #11998e, #38ef7d);">Lưu mật
+                    khẩu mới</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openForgotPasswordModal() {
+            document.getElementById('forgotPasswordModal').style.display = 'flex';
+        }
+
+        function closeForgotPasswordModal() {
+            document.getElementById('forgotPasswordModal').style.display = 'none';
+        }
+
+        document.getElementById('forgotPasswordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('resetEmail').value;
+            const newPassword = document.getElementById('resetNewPassword').value;
+
+            try {
+                const res = await fetch("http://localhost:5000/api/reset-password", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, newPassword })
+                });
+
+                const data = await res.json();
+
+                alert(data.message);
+
+                if (res.ok) {
+                    closeForgotPasswordModal();
+                    document.getElementById('forgotPasswordForm').reset();
+                }
+
+            } catch (err) {
+                alert("Không thể kết nối tới server");
+            }
+        });
+
+        const currentToken = localStorage.getItem("token");
+        const currentRole = localStorage.getItem("role");
+
+        if (currentToken) {
+            if (currentRole === "admin") {
+                window.location.href = "app.html";
+            } else {
+                window.location.href = "index.html";
+            }
+        }
+
+        function handleSocialLogin(provider) {
+            alert(`Tính năng đăng nhập bằng ${provider} đang được phát triển!`);
+        }
+
+        document.getElementById("loginForm").addEventListener("submit", async (e) => {
+
+            e.preventDefault();
+
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+
+            try {
+
+                const res = await fetch("http://localhost:5000/api/login", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({ email, password })
+
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) {
+
+                    alert(data.message);
+                    return;
+
+                }
+
+                localStorage.setItem("token", data.token);
+                localStorage.setItem("role", data.role);
+                localStorage.setItem("email", data.email);
+                localStorage.setItem("user", JSON.stringify({ email: data.email, role: data.role }));
+
+                if (data.role === "admin") {
+                    window.location.href = "app.html";
+                } else {
+                    window.location.href = "index.html";
+                }
+
+            } catch (err) {
+
+                alert("Không thể kết nối server");
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>

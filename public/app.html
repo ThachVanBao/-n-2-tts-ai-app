@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard | TTS AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Thư viện xuất PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<style>
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:"Segoe UI",sans-serif;
+}
+
+body {
+  display:flex;
+  height:100vh;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:#333;
+}
+
+.sidebar {
+  width:250px;
+  background:rgba(255,255,255,0.15);
+  backdrop-filter:blur(15px);
+  padding:30px;
+  color:white;
+}
+
+.sidebar h2 {
+  margin-bottom:30px;
+}
+
+.sidebar button {
+  width:100%;
+  padding:15px;
+  border:none;
+  border-radius:10px;
+  margin-bottom:10px;
+  cursor:pointer;
+  background:rgba(255,255,255,0.2);
+  color:white;
+  font-weight:bold;
+  text-align:left;
+  transition: 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sidebar button:hover {
+  background:rgba(255,255,255,0.4);
+}
+.sidebar button.active {
+  background:white;
+  color:#764ba2;
+}
+.sidebar button.logout-btn {
+  background:#ff4b5c;
+  color:white;
+  justify-content: center;
+  margin-top: 30px;
+}
+.sidebar button.logout-btn:hover {
+  background:#e74c3c;
+}
+
+.main {
+  flex:1;
+  padding:40px;
+  background:white;
+  border-top-left-radius:30px;
+  border-bottom-left-radius:30px;
+  overflow:auto;
+}
+
+.header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:30px;
+}
+
+.card {
+  background:#f4f4f4;
+  padding:20px;
+  border-radius:15px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  margin-bottom:15px;
+}
+
+.card h4 {
+  margin-bottom:5px;
+}
+
+.role {
+  font-size:12px;
+  padding:5px 10px;
+  border-radius:20px;
+  display:inline-block;
+}
+
+.admin-role {
+  background:#ff4b5c;
+  color:white;
+}
+
+.user-role {
+  background:#4CAF50;
+  color:white;
+}
+
+/* Custom Summary Cards */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+.summary-card {
+  background: white;
+  padding: 20px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+  display: flex;
+  flex-direction: column;
+}
+.summary-card h4 {
+  color: #7f8c8d;
+  font-size: 14px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.summary-card h2 {
+  color: #2c3e50;
+  font-size: 28px;
+  margin-bottom: 5px;
+}
+.summary-card .trend {
+  font-size: 13px;
+  font-weight: bold;
+}
+.trend.positive { color: #27ae60; }
+.trend.negative { color: #e74c3c; }
+
+.chart-container {
+  background:white;
+  padding:20px;
+  border-radius:15px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  margin-bottom:30px;
+  max-width: 800px;
+}
+
+.stats-info {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #555;
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.stats-info div {
+  background: #e9ecef;
+  padding: 8px 12px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.action-btns {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-small {
+  padding: 5px 10px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  color: white;
+  font-size: 13px;
+}
+
+.btn-add { background: #4CAF50; padding: 10px 15px; font-size: 15px; }
+.btn-edit { background: #f39c12; }
+.btn-delete { background: #e74c3c; }
+
+/* Modal Styles */
+.modal {
+  display: none; 
+  position: fixed; 
+  z-index: 1000; 
+  left: 0; 
+  top: 0; 
+  width: 100%; 
+  height: 100%; 
+  overflow: auto; 
+  background-color: rgba(0,0,0,0.5); 
+  backdrop-filter: blur(5px);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background-color: #fff;
+  padding: 30px;
+  border-radius: 15px;
+  width: 100%;
+  max-width: 400px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.modal-header h3 { margin: 0; }
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: #777;
+}
+
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+.form-group input, .form-group select {
+  width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px;
+}
+.form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+@media(max-width:768px){
+  body{
+    flex-direction:column;
+  }
+  .sidebar{
+    width:100%;
+    text-align:center;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>👑 Admin Panel</h2>
+  <button id="tab-overview" class="active" onclick="switchTab('overview')"><i class="fas fa-chart-bar"></i> Thống kê chung</button>
+  <button id="tab-users" onclick="switchTab('users')"><i class="fas fa-users"></i> Quản lý Người dùng</button>
+  <button id="tab-history" onclick="switchTab('history')"><i class="fas fa-history"></i> Lịch sử Hoạt động</button>
+  <button id="tab-reviews" onclick="switchTab('reviews')"><i class="fas fa-star"></i> Đánh giá Khách hàng</button>
+  <button onclick="logout()" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Đăng xuất</button>
+</div>
+
+<div class="main">
+  <div class="header">
+    <h1 id="pageTitle">Thống kê chung</h1>
+  </div>
+
+  <div id="section-overview">
+    
+    <!-- 4 Khung Thống Kê Tổng Quát -->
+    <div class="summary-grid">
+      <div class="summary-card">
+        <h4>Tổng ký tự tháng này</h4>
+        <h2 id="sumChars">0</h2>
+        <span id="sumCharsDiff" class="trend"></span>
+      </div>
+      <div class="summary-card">
+        <h4>Chuyển đổi thành công</h4>
+        <h2 id="sumSuccess">--%</h2>
+        <span class="trend positive">Trạng thái ổn định</span>
+      </div>
+      <div class="summary-card">
+        <h4>Người dùng mới (Hôm nay)</h4>
+        <h2 id="sumUsers">+0</h2>
+        <span class="trend" style="color:#8e44ad;">Người</span>
+      </div>
+      <div class="summary-card">
+        <h4>Chi phí API tháng này</h4>
+        <h2 id="sumCost">$0.00</h2>
+        <span class="trend negative" style="color:#e67e22;">Ước tính tiêu tốn</span>
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <canvas id="usageChart"></canvas>
+    </div>
+  </div>
+
+  <div id="section-users" style="display:none;">
+    <div id="userList"></div>
+  </div>
+
+  <div id="section-history" style="display:none;">
+    <div style="margin-bottom: 20px; display:flex; gap:15px; align-items:center; flex-wrap:wrap; background:#f4f4f4; padding:20px; border-radius:15px;">
+      <label style="font-weight:bold; font-size:16px;">👤 Chọn Tài khoản:</label>
+      <select id="historyFilterSelect" style="padding:10px; border-radius:8px; border:1px solid #ccc; flex:1; min-width:250px; font-size:16px;" onchange="loadTabHistory(this.value)">
+        <option value="">-- Chọn User để Tải lịch sử --</option>
+      </select>
+      <button class="btn-add" style="background:#27ae60; border:none; color:white; padding:12px 20px; border-radius:8px; cursor:pointer;" onclick="exportTabHistoryPDF()"><i class="fas fa-file-pdf"></i> Xuất Báo cáo PDF</button>
+    </div>
+
+    <div id="tabPdfReportContent" style="background:white; padding:20px; border-radius:15px; box-shadow:0 5px 15px rgba(0,0,0,0.05); display:none;">
+      <div style="margin-bottom: 20px;">
+        <h3 style="text-align:center; margin-bottom:10px; color:#333;">Biểu đồ Lượng ký tự sử dụng (7 ngày gần nhất)</h3>
+        <h4 style="text-align:center; color:#764ba2; margin-bottom:20px;">Tài khoản: <span id="tabHistoryEmailDisplay"></span></h4>
+        <canvas id="tabHistoryChart" style="max-height: 250px;"></canvas>
+      </div>
+      <hr style="border: 0; border-top: 1px solid #eee; margin: 30px 0;">
+      <h3 style="margin-bottom: 20px; color:#333;">Chi tiết lịch sử hoạt động</h3>
+      <div id="tabHistoryList">
+        <p style="text-align:center;">Đang tải...</p>
+      </div>
+    </div>
+    
+    <div id="historyPlaceholder" style="text-align:center; padding:50px; color:#777; font-size:18px;">
+      <i class="fas fa-search" style="font-size:40px; margin-bottom:15px; color:#ccc;"></i><br>
+      Vui lòng chọn một người dùng ở hộp thoại bên trên để xem Lịch sử.
+    </div>
+  </div>
+
+  <div id="section-reviews" style="display:none;">
+    <div style="margin-bottom: 20px;">
+      <h2><i class="fas fa-star" style="color:#f1c40f;"></i> Đánh giá từ Khách hàng</h2>
+      <p style="color:#777; margin-top:5px;">Danh sách các ý kiến phản hồi về chất lượng ứng dụng từ người dùng.</p>
+    </div>
+    <div id="reviewsList" style="display: flex; flex-direction: column; gap: 15px;">
+      <!-- Danh sách đánh giá -->
+    </div>
+  </div>
+</div>
+
+<!-- User Modal -->
+<div id="userModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modalTitle">Thêm người dùng</h3>
+      <button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <form id="userForm">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="email" required>
+      </div>
+      <div class="form-group">
+        <label>Mật khẩu</label>
+        <input type="password" id="password" required>
+      </div>
+      <div class="form-group">
+        <label>Vai trò (Role)</label>
+        <select id="roleSelect">
+          <option value="user">User</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Gói Đăng ký</label>
+        <select id="planSelect">
+          <option value="free">Miễn phí</option>
+          <option value="monthly">Theo tháng</option>
+          <option value="yearly">Theo năm</option>
+        </select>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-small" style="background: #95a5a6;" onclick="closeModal()">Hủy</button>
+        <button type="submit" class="btn-small btn-add">Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const token = localStorage.getItem("token");
+const role = localStorage.getItem("role");
+
+// Kiểm tra quyền
+if(!token || role !== "admin"){
+  alert("Không có quyền truy cập!");
+  window.location.href = "index.html";
+}
+
+let usageChartInstance = null;
+let userHistoryChartInstance = null;
+
+async function loadSummaryStats() {
+  try {
+    const res = await fetch("http://localhost:5000/api/admin/dashboard-summary", {
+      headers: { "Authorization": "Bearer " + token }
+    });
+    if(!res.ok) throw new Error("Không thể tải tổng quan");
+    const data = await res.json();
+    
+    const formatNumber = num => num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    
+    document.getElementById("sumChars").innerText = formatNumber(data.totalCharsThisMonth);
+    const diffNode = document.getElementById("sumCharsDiff");
+    if(data.percentChangeChars >= 0) {
+      diffNode.innerText = `▲ Tăng ${data.percentChangeChars}% (so với tháng trước)`;
+      diffNode.className = "trend positive";
+    } else {
+      diffNode.innerText = `▼ Giảm ${Math.abs(data.percentChangeChars)}% (so với tháng trước)`;
+      diffNode.className = "trend negative";
+    }
+    
+    document.getElementById("sumSuccess").innerText = `${data.successRate}%`;
+    const sumSuccessNode = document.getElementById("sumSuccess").nextElementSibling;
+    if (data.successRate < 95) {
+      document.getElementById("sumSuccess").style.color = "#e74c3c";
+      sumSuccessNode.className = "trend negative";
+      sumSuccessNode.innerText = "Cảnh báo hệ thống!";
+    } else {
+      document.getElementById("sumSuccess").style.color = "#2c3e50";
+      sumSuccessNode.className = "trend positive";
+      sumSuccessNode.innerText = "Trạng thái ổn định";
+    }
+
+    document.getElementById("sumUsers").innerText = `+${data.newUsersToday}`;
+    document.getElementById("sumCost").innerText = `$${data.estimatedCost}`;
+
+  } catch (err) {
+    console.warn("Lỗi tải tổng quan:", err.message);
+  }
+}
+
+// Lấy danh sách thống kê user
+async function loadStats(){
+  try {
+    const res = await fetch("http://localhost:5000/api/admin/stats",{
+      headers:{
+        "Authorization":"Bearer " + token
+      }
+    });
+
+    if(!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      if (res.status === 401 || res.status === 403) {
+        alert("Phiên đăng nhập hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại!");
+        logout();
+        return;
+      }
+      throw new Error(errData.message || "Lỗi khi tải dữ liệu");
+    }
+
+    const stats = await res.json();
+    const container = document.getElementById("userList");
+    container.innerHTML = `
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h2>Danh sách người dùng</h2>
+        <button class="btn-small btn-add" onclick="openAddModal()"><i class="fas fa-plus"></i> Thêm người dùng</button>
+      </div>
+    `;
+
+    // Load user list inside History Tab (Cập nhật danh sách historyFilterSelect)
+    const historySelect = document.getElementById("historyFilterSelect");
+    if(historySelect) {
+      const currentSelected = historySelect.value;
+      let selectHtml = `<option value="">-- Chọn User để xem lịch sử --</option>`;
+      stats.forEach(u => {
+        selectHtml += `<option value="${u.email}">${u.email} (${u.role})</option>`;
+      });
+      historySelect.innerHTML = selectHtml;
+      if (currentSelected && stats.find(u => u.email === currentSelected)) {
+        historySelect.value = currentSelected;
+      }
+    }
+
+    // Prepare chart data
+    const labels = [];
+    const chartData = [];
+
+    stats.forEach(user=>{
+      // Chart data: user email and their total characters (as usage metric)
+      labels.push(user.email);
+      chartData.push(user.totalCharacters);
+
+      const status = user.status || "active";
+      const statusLabel = status === "active" ? `<span style="color:#2ecc71; font-size:12px; margin-left:5px;">(Đang hoạt động)</span>` : `<span style="color:#e74c3c; font-size:12px; margin-left:5px; font-weight:bold;">(Bị Khóa)</span>`;
+      
+      let lockBtnHtml = "";
+      if (status === "active") {
+        // Tài khoản đang hoạt động -> Nút Khóa (Màu đỏ)
+        lockBtnHtml = `<button class="btn-small" onclick="toggleUserLock('${user.email}')" style="background:#e74c3c; color:white; border:none;"><i class="fas fa-lock"></i> Khóa</button>`;
+      } else {
+        // Tài khoản đang bị khóa -> Nút Mở khóa (Màu xanh lá)
+        lockBtnHtml = `<button class="btn-small" onclick="toggleUserLock('${user.email}')" style="background:#2ecc71; color:white; border:none;"><i class="fas fa-lock-open"></i> Mở khóa</button>`;
+      }
+
+      container.innerHTML += `
+        <div class="card" ${status === "locked" ? 'style="opacity:0.75; border-left:4px solid #e74c3c;"' : ''}>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+              <h4 style="margin:0;">${user.email} ${statusLabel}</h4>
+              <div style="margin-top: 5px;">
+                  <span class="role ${user.role === "admin" ? "admin-role":"user-role"}">
+                    ${user.role}
+                  </span>
+                  <span class="role" style="background:#8e44ad; color:white; margin-left:5px;">
+                    ${user.plan === "monthly" ? "📅 Gói Tháng" : user.plan === "yearly" ? "🔥 Gói Năm" : "🆓 Miễn phí"}
+                  </span>
+              </div>
+            </div>
+            <div class="action-btns">
+              <button class="btn-small" style="background:#3498db; color:white; border:none;" onclick="viewUserHistory('${user.email}')"><i class="fas fa-history"></i> Lịch sử</button>
+              <button class="btn-small btn-edit" onclick="openEditModal('${user.email}', '${user.role}', '${user.plan || 'free'}')"><i class="fas fa-edit"></i> Sửa</button>
+              ${lockBtnHtml}
+              <button class="btn-small btn-delete" onclick="deleteUser('${user.email}')"><i class="fas fa-trash"></i> Xóa</button>
+            </div>
+          </div>
+          <div class="stats-info">
+            <div title="Số lần yêu cầu đọc văn bản (TTS)"><i class="fas fa-play-circle" style="color: #4CAF50;"></i> ${user.ttsRequests} TTS</div>
+            <div title="Số lần xuất PDF"><i class="fas fa-file-pdf" style="color: #e74c3c;"></i> ${user.pdfRequests} PDF</div>
+            <div title="Số lần dịch thuật"><i class="fas fa-language" style="color: #3498db;"></i> ${user.translateRequests} Dịch</div>
+            <div title="Tổng số ký tự đã sử dụng âm thanh"><i class="fas fa-font" style="color: #9b59b6;"></i> ${user.ttsCharacters} ký tự TTS</div>
+            <div title="Ước tính thời gian âm thanh đã tạo (15 ký/giây)"><i class="fas fa-clock" style="color: #e67e22;"></i> Ước tính: ${user.estimatedTime}</div>
+          </div>
+        </div>
+      `;
+    });
+
+    renderChart(labels, chartData);
+
+  } catch(err) {
+    console.error(err);
+    alert("Lỗi: " + (err.message || "Không thể tải thống kê người dùng!"));
+  }
+}
+
+function renderChart(labels, data) {
+  const ctx = document.getElementById('usageChart').getContext('2d');
+  
+  if(usageChartInstance) {
+    usageChartInstance.destroy();
+  }
+
+  usageChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Khối lượng sử dụng (Tổng số ký tự)',
+        data: data,
+        backgroundColor: 'rgba(118, 75, 162, 0.2)',
+        borderColor: 'rgba(118, 75, 162, 1)',
+        borderWidth: 2,
+        pointBackgroundColor: '#ff4b5c',
+        pointBorderColor: '#fff',
+        pointRadius: 5,
+        fill: true,
+        tension: 0.3
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: {
+          position: 'top',
+        },
+        title: {
+          display: true,
+          text: 'Biểu đồ sử dụng TTS theo người dùng',
+          font: {
+            size: 16
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          title: {
+            display: true,
+            text: 'Số ký tự'
+          }
+        }
+      }
+    }
+  });
+}
+
+function logout(){
+  localStorage.clear();
+  window.location.href = "login.html";
+}
+
+// User Management Modal Logic
+let isEditMode = false;
+let editingEmail = "";
+
+function openAddModal() {
+  isEditMode = false;
+  document.getElementById("modalTitle").innerText = "Thêm người dùng";
+  document.getElementById("userForm").reset();
+  document.getElementById("email").readOnly = false;
+  document.getElementById("password").required = true;
+  document.getElementById("userModal").style.display = "flex";
+}
+
+function openEditModal(email, currentRole, currentPlan) {
+  isEditMode = true;
+  editingEmail = email;
+  document.getElementById("modalTitle").innerText = "Sửa người dùng";
+  document.getElementById("userForm").reset();
+  
+  document.getElementById("email").value = email;
+  document.getElementById("email").readOnly = true;
+  document.getElementById("roleSelect").value = currentRole;
+  document.getElementById("planSelect").value = currentPlan || "free";
+  document.getElementById("password").required = false;
+  document.getElementById("password").placeholder = "Để trống nếu không muốn đổi mật khẩu";
+  
+  document.getElementById("userModal").style.display = "flex";
+}
+
+function closeModal() {
+  document.getElementById("userModal").style.display = "none";
+}
+
+// Chuyển người dùng sang Tab Lịch sử khi bấm nút từ danh sách
+function viewUserHistory(email) {
+  switchTab("history");
+  const select = document.getElementById("historyFilterSelect");
+  if(select) {
+    select.value = email;
+    loadTabHistory(email); // Fetch
+  }
+}
+
+async function loadTabHistory(email) {
+  if(!email) {
+    document.getElementById("tabPdfReportContent").style.display = "none";
+    document.getElementById("historyPlaceholder").style.display = "block";
+    return;
+  }
+  
+  document.getElementById("historyPlaceholder").style.display = "none";
+  document.getElementById("tabPdfReportContent").style.display = "block";
+  document.getElementById("tabHistoryEmailDisplay").innerText = email;
+  
+  const list = document.getElementById("tabHistoryList");
+  list.innerHTML = `<p style="text-align:center;">Đang tải...</p>`;
+
+  try {
+    const res = await fetch(`http://localhost:5000/api/admin/history/${email}`, {
+      headers: { "Authorization": "Bearer " + token }
+    });
+    
+    if(!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.message || "Không thể tải lịch sử!");
+    }
+    
+    const data = await res.json();
+    
+    list.innerHTML = "";
+    
+    if (userHistoryChartInstance) {
+      userHistoryChartInstance.destroy();
+    }
+    
+    if(data.length === 0) {
+      list.innerHTML = `<p style="text-align:center; color:#777;">Người dùng này chưa có hoạt động nào.</p>`;
+      return;
+    }
+
+    // Tiền xử lý dữ liệu cho biểu đồ 7 ngày sửa dụng (Tổng số ký tự / ngày)
+    const dailyStats = {};
+    const today = new Date();
+    for(let i=6; i>=0; i--) {
+        const d = new Date(today);
+        d.setDate(d.getDate() - i);
+        // Định dạng thành tên ngày tháng (VD: 15/03/2026)
+        const dateStr = d.toLocaleDateString("vi-VN");
+        dailyStats[dateStr] = 0;
+    }
+
+    data.forEach(item => {
+      const dateObj = new Date(item.createdAt);
+      const itemDateStr = dateObj.toLocaleDateString("vi-VN");
+      const charCount = item.text ? item.text.length : 0;
+      
+      if (dailyStats[itemDateStr] !== undefined) {
+         dailyStats[itemDateStr] += charCount;
+      }
+
+      // Format detail history list
+      const typeLabel = item.type === "translate" ? "🌍 Dịch" : item.type === "pdf" ? "📄 Xuất PDF" : "🔊 Nói (TTS)";
+      const fullDate = dateObj.toLocaleString("vi-VN");
+      list.innerHTML += `
+        <div style="background:#f9f9f9; padding:10px; border-radius:8px; margin-bottom:10px; border-left:4px solid #764ba2;">
+          <div style="font-size:12px; color:#555; margin-bottom:5px;"><strong>${fullDate}</strong> - ${typeLabel}</div>
+          <div style="font-size:14px;">${item.text || "(Không có nội dung)"}</div>
+        </div>
+      `;
+    });
+
+    // Vẽ biểu đồ Chart.js
+    const ctx = document.getElementById("tabHistoryChart").getContext("2d");
+    userHistoryChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: Object.keys(dailyStats),
+        datasets: [{
+          label: 'Số Ký tự xử lý',
+          data: Object.values(dailyStats),
+          backgroundColor: '#3498db',
+          borderRadius: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+
+  } catch(err) {
+    list.innerHTML = `<p style="color:red; text-align:center;">Lỗi: ${err.message}</p>`;
+  }
+}
+
+function exportTabHistoryPDF() {
+  const content = document.getElementById("tabPdfReportContent");
+  const email = document.getElementById("tabHistoryEmailDisplay").innerText;
+  
+  if(!email || email === "Chưa chọn") return alert("Vui lòng chọn user để xuất PDF!");
+
+  const opt = {
+    margin:       10,
+    filename:     `BaoCao_HoatDong_${email}.pdf`,
+    image:        { type: 'jpeg', quality: 0.98 },
+    html2canvas:  { scale: 2 },
+    jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+  
+  html2pdf().set(opt).from(content).save();
+}
+
+document.getElementById("userForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+  const roleValue = document.getElementById("roleSelect").value;
+  const planValue = document.getElementById("planSelect").value;
+  
+  const payload = { role: roleValue, plan: planValue };
+  if(password) payload.password = password;
+  if(!isEditMode) payload.email = email;
+
+  const url = isEditMode ? `http://localhost:5000/api/admin/users/${email}` : `http://localhost:5000/api/admin/users`;
+  const method = isEditMode ? "PUT" : "POST";
+
+  try {
+    const res = await fetch(url, {
+      method: method,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.message);
+
+    alert(data.message);
+    closeModal();
+    loadStats(); // Refresh list
+  } catch(err) {
+    alert("Lỗi: " + err.message);
+  }
+});
+
+async function deleteUser(email) {
+  if(!confirm(`Bạn có chắc chắn muốn xóa người dùng ${email}?`)) return;
+
+  try {
+    const res = await fetch(`http://localhost:5000/api/admin/users/${email}`, {
+      method: "DELETE",
+      headers: {
+        "Authorization": "Bearer " + token
+      }
+    });
+
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.message);
+
+    alert(data.message);
+    loadStats(); // Refresh list
+  } catch(err) {
+    alert("Lỗi: " + err.message);
+  }
+}
+
+async function toggleUserLock(email) {
+  if(!confirm(`Bạn có chắc chắn muốn thay đổi trạng thái khóa của người dùng ${email}?`)) return;
+
+  try {
+    const res = await fetch(`http://localhost:5000/api/admin/users/${email}/lock`, {
+      method: "PUT",
+      headers: {
+        "Authorization": "Bearer " + token
+      }
+    });
+
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.message);
+
+    alert(data.message);
+    loadStats(); // Cập nhật lại danh sách  
+  } catch(err) {
+    alert("Lỗi: " + err.message);
+  }
+}
+
+function switchTab(tabId) {
+  // Reset trạng thái active
+  document.getElementById("tab-overview").classList.remove("active");
+  document.getElementById("tab-users").classList.remove("active");
+  document.getElementById("tab-history").classList.remove("active");
+  document.getElementById("tab-reviews").classList.remove("active");
+  
+  // Ẩn tất cả section
+  document.getElementById("section-overview").style.display = "none";
+  document.getElementById("section-users").style.display = "none";
+  document.getElementById("section-history").style.display = "none";
+  document.getElementById("section-reviews").style.display = "none";
+
+  // Hiển thị section và set UI tương ứng
+  if (tabId === "overview") {
+    document.getElementById("tab-overview").classList.add("active");
+    document.getElementById("section-overview").style.display = "block";
+    document.getElementById("pageTitle").innerText = "Thống kê chung";
+  } else if (tabId === "users") {
+    document.getElementById("tab-users").classList.add("active");
+    document.getElementById("section-users").style.display = "block";
+    document.getElementById("pageTitle").innerText = "Quản lý Người dùng";
+  } else if (tabId === "history") {
+    document.getElementById("tab-history").classList.add("active");
+    document.getElementById("section-history").style.display = "block";
+    document.getElementById("pageTitle").innerText = "Lịch sử Hoạt động (Chi tiết)";
+  } else if (tabId === "reviews") {
+    document.getElementById("tab-reviews").classList.add("active");
+    document.getElementById("section-reviews").style.display = "block";
+    document.getElementById("pageTitle").innerText = "Đánh giá Khách hàng";
+    loadReviews();
+  }
+}
+
+async function loadReviews() {
+    const list = document.getElementById("reviewsList");
+    list.innerHTML = `<p style="text-align:center;">Đang tải dữ liệu...</p>`;
+    
+    try {
+        const res = await fetch("http://localhost:5000/api/admin/reviews", {
+            headers: { "Authorization": "Bearer " + token }
+        });
+        
+        if (!res.ok) throw new Error("Lỗi khi lấy dữ liệu đánh giá");
+        const reviews = await res.json();
+        
+        if (reviews.length === 0) {
+            list.innerHTML = `<div style="text-align:center; padding: 40px; color:#777; background:#f9f9f9; border-radius:10px;">Chưa có đánh giá nào từ khách hàng.</div>`;
+            return;
+        }
+        
+        list.innerHTML = reviews.map(r => {
+            let stars = "";
+            for (let i = 1; i <= 5; i++) {
+                stars += i <= r.rating ? `<i class="fas fa-star" style="color:#f1c40f;"></i> ` : `<i class="far fa-star" style="color:#ccc;"></i> `;
+            }
+            const dateStr = new Date(r.createdAt).toLocaleString("vi-VN");
+            
+            let repliesHtml = '';
+            const allReplies = r.replies || [];
+            
+            // Legacy support
+            if (r.adminReply && allReplies.length === 0) {
+                allReplies.push({
+                    sender: "admin",
+                    content: r.adminReply,
+                    createdAt: r.repliedAt || new Date()
+                });
+            }
+
+            if (allReplies.length > 0) {
+                repliesHtml = `<div style="margin-top: 15px; border-left: 2px solid #ddd; padding-left: 15px; display:flex; flex-direction:column; gap:10px;">`;
+                allReplies.forEach(rp => {
+                    const replyDate = new Date(rp.createdAt).toLocaleString("vi-VN");
+                    if (rp.sender === "admin") {
+                        repliesHtml += `
+                            <div style="background: #e8f8f5; padding: 10px; border-radius: 8px; align-self: flex-start; width: 90%;">
+                                <div style="font-weight: bold; color: #27ae60; margin-bottom: 3px; font-size:12px;">👑 Admin <span style="font-size: 10px; color:#999; font-weight:normal; margin-left:5px;">(${replyDate})</span></div>
+                                <p style="font-size: 14px; color: #333; margin:0; line-height:1.5;">${rp.content}</p>
+                            </div>
+                        `;
+                    } else {
+                        repliesHtml += `
+                            <div style="background: #f4f4f4; padding: 10px; border-radius: 8px; align-self: flex-end; width: 90%; border: 1px solid #ddd;">
+                                <div style="font-weight: bold; color: #555; margin-bottom: 3px; font-size:12px; text-align:right;"><span style="font-size: 10px; color:#999; font-weight:normal; margin-right:5px;">(${replyDate})</span> Của Khách 👤</div>
+                                <p style="font-size: 14px; color: #333; margin:0; line-height:1.5; text-align:right;">${rp.content}</p>
+                            </div>
+                        `;
+                    }
+                });
+                repliesHtml += `</div>`;
+            }
+
+            let replyForm = `
+                <div style="margin-top: 15px; display: flex; gap: 10px;">
+                    <input type="text" id="replyInput_${r.id}" placeholder="Viết tin nhắn phản hồi..." style="flex:1; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 13px;">
+                    <button onclick="submitReply('${r.id}')" style="background:#3498db; color:white; border:none; padding:10px 15px; border-radius:5px; cursor:pointer; font-size:13px; font-weight:bold; transition:0.3s;"><i class="fas fa-paper-plane"></i> Gửi</button>
+                </div>
+            `;
+
+            return `
+                <div class="card" style="border-left: 5px solid #f1c40f; display:flex; flex-direction:column;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom: 10px;">
+                        <strong style="font-size: 16px;">${r.email}</strong>
+                        <span style="color:#777; font-size:13px;"><i class="fas fa-clock"></i> ${dateStr}</span>
+                    </div>
+                    <div style="margin-bottom: 10px; font-size: 18px;">${stars}</div>
+                    <div style="color:#444; font-size: 15px; line-height: 1.5; white-space: pre-wrap;">${r.content}</div>
+                    ${repliesHtml}
+                    ${replyForm}
+                </div>
+            `;
+        }).join("");
+    } catch (err) {
+        list.innerHTML = `<p style="color: red; text-align: center;">Lỗi tải dữ liệu: ${err.message}</p>`;
+    }
+}
+
+async function submitReply(reviewId) {
+    const input = document.getElementById("replyInput_" + reviewId);
+    if (!input || !input.value.trim()) {
+        alert("Vui lòng nhập nội dung phản hồi!");
+        return;
+    }
+    
+    try {
+        const res = await fetch(`http://localhost:5000/api/admin/reviews/${reviewId}/reply`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token
+            },
+            body: JSON.stringify({ reply: input.value.trim() })
+        });
+        
+        if (!res.ok) throw new Error("Gửi phản hồi thất bại");
+        
+        alert("Đã gửi phản hồi thành công!");
+        loadReviews(); // Tải lại giao diện
+    } catch(err) {
+        alert("Lỗi: " + err.message);
+    }
+}
+
+loadSummaryStats();
+loadStats();
+</script>
+
+</body>
+</html>

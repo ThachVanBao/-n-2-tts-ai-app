@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đồ Án 2 - Text & Speech Converter & Translator</title>
+
+    <!-- Export to PDF Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <!-- Read PDF Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <script>
+        // Cấu hình Worker cho PDF.js chạy dưới nền
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.worker.min.js';
+        }
+    </script>
+
+    <!-- Read DOCX (Word) Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f4f4f4;
+            transition: 0.3s;
+        }
+
+        .dark {
+            background: #121212;
+            color: white;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .dark .container {
+            background: #1e1e1e;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        select,
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 10px 0;
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px 5px 5px 0;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .secondary {
+            background: #3498db;
+            color: white;
+        }
+
+        .history {
+            margin-top: 20px;
+            max-height: 150px;
+            overflow: auto;
+            background: #eee;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .dark .history {
+            background: #333;
+        }
+
+        @media(max-width:600px) {
+            textarea {
+                height: 120px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Upgrade UI Modal -->
+    <div id="upgradeModal"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); backdrop-filter:blur(5px); z-index:9999; justify-content:center; align-items:center;">
+        <div
+            style="background:white; padding:30px; border-radius:20px; width:90%; max-width:800px; text-align:center; position:relative; max-height:90vh; overflow-y:auto; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+            <button onclick="document.getElementById('upgradeModal').style.display='none'"
+                style="position:absolute; top:15px; right:20px; background:none; border:none; font-size:28px; cursor:pointer; color:#777;">&times;</button>
+            <h2 style="color:#764ba2; margin-bottom:10px;">💎 Nâng cấp Gói Dịch vụ</h2>
+            <p style="color:#555; margin-bottom:25px; font-size:15px;">Gói Miễn phí của bạn bị giới hạn <b>8,000 ký
+                    tự/tháng</b>. Hãy nâng cấp để dùng thoải mái không giới hạn!</p>
+
+            <div style="display:flex; gap:20px; justify-content:center; flex-wrap:wrap; text-align:left;">
+                <div
+                    style="flex:1; min-width:220px; border:2px solid #ddd; padding:20px; border-radius:15px; background:#f9f9f9;">
+                    <h3 style="color:#7f8c8d; text-align:center;">Gói Miễn phí</h3>
+                    <h2 style="margin:15px 0; text-align:center;">0 VNĐ</h2>
+                    <ul style="font-size:14px; color:#555; list-style:none; padding:0; line-height:2;">
+                        <li>✅ Tối đa <b>8,000 ký tự</b> / tháng</li>
+                        <li>✅ Giọng đọc Tiêu chuẩn</li>
+                        <li>✅ Hỗ trợ Dịch Thuật cơ bản</li>
+                    </ul>
+                </div>
+                <div
+                    style="flex:1; min-width:220px; border:2px solid #9b59b6; padding:20px; border-radius:15px; background:#f5eef8; position:relative;">
+                    <span
+                        style="position:absolute; top:-12px; left:50%; transform:translateX(-50%); background:#9b59b6; color:white; padding:3px 15px; border-radius:10px; font-size:12px; font-weight:bold;">Khuyên
+                        dùng</span>
+                    <h3 style="color:#9b59b6; text-align:center;">Gói Tháng</h3>
+                    <h2 style="margin:15px 0; color:#8e44ad; text-align:center;">50.000 VNĐ</h2>
+                    <ul style="font-size:14px; color:#555; list-style:none; padding:0; line-height:2;">
+                        <li>🔥 <b>Vô hạn</b> số lượng ký tự/từ</li>
+                        <li>🚀 Tốc độ xử lý siêu tốc</li>
+                        <li>🎧 Giọng đọc cao cấp (AI)</li>
+                    </ul>
+                </div>
+                <div
+                    style="flex:1; min-width:220px; border:2px solid #e67e22; padding:20px; border-radius:15px; background:#fdf2e9; position:relative;">
+                    <span
+                        style="position:absolute; top:-12px; left:50%; transform:translateX(-50%); background:#e67e22; color:white; padding:3px 15px; border-radius:10px; font-size:12px; font-weight:bold;">Siêu
+                        Tiết kiệm</span>
+                    <h3 style="color:#e67e22; text-align:center;">Gói Năm</h3>
+                    <h2 style="margin:15px 0; color:#d35400; text-align:center;">500.000 VNĐ</h2>
+                    <ul style="font-size:14px; color:#555; list-style:none; padding:0; line-height:2;">
+                        <li>🔥 Đầy đủ tính năng Gói Tháng</li>
+                        <li>🎁 <b>Tặng luôn 2 Tháng</b> miễn phí</li>
+                        <li>💼 Hỗ trợ kỹ thuật 24/7 trực tiếp</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div
+                style="margin-top: 30px; background:#e8f8f5; padding:20px; border-radius:10px; border-left:5px solid #2ecc71; text-align:left;">
+                <h4 style="color:#27ae60; margin-bottom:10px;">💳 Hướng dẫn Mua Gói Nâng cấp</h4>
+                <p style="font-size:15px; color:#333; margin-bottom:5px;">Vui lòng chuyển khoản số tiền tương ứng vào
+                    tài khoản Admin:</p>
+                <p style="font-size:16px;">Ngân hàng <b>MB Bank</b> - Số tài khoản: <b><span
+                            style="color:#d35400; font-size:18px;">123456789</span></b></p>
+                <p style="font-size:15px; color:#333; margin-top:10px;">Nội dung chuyển tiền (Quan trọng): <b
+                        style="color:#2980b9; background:#fff; padding:3px 8px; border:1px solid #ccc; border-radius:5px;">Nâng
+                        cấp <span id="upgradeEmailSpan"></span></b></p>
+                <p style="font-size:13px; color:#7f8c8d; margin-top:15px;"><i>Hệ thống sẽ ghi nhận và tự động mở khóa
+                        tài khoản của bạn trong vòng 5 phút!</i></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ================= CHECK LOGIN ================= */
+        const token = localStorage.getItem("token");
+        const role = localStorage.getItem("role");
+        const user = JSON.parse(localStorage.getItem("user"));
+
+        if (!token) {
+            alert("Bạn chưa đăng nhập!");
+            window.location.href = "login.html";
+        } else if (role === "admin") {
+            window.location.href = "app.html";
+        }
+
+        // Global limit variables
+        let userPlan = "free";
+        let userCurrentUsage = 0;
+        const USAGE_LIMIT = 8000;
+
+        function openUpgradeModal() {
+            document.getElementById('upgradeEmailSpan').innerText = user ? user.email : "";
+            document.getElementById('upgradeModal').style.display = 'flex';
+        }
+
+        async function fetchUserUsage() {
+            try {
+                const res = await fetch("http://localhost:5000/api/user/usage", {
+                    headers: { "Authorization": `Bearer ${token}` }
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                userPlan = data.plan;
+                userCurrentUsage = data.totalCharsThisMonth;
+
+                const badge = document.getElementById("usageBadge");
+                const upBtn = document.getElementById("upgradeBtn");
+
+                if (userPlan === "free") {
+                    badge.style.display = "inline-block";
+                    upBtn.style.display = "inline-block";
+                    badge.innerText = `Đã dùng: ${userCurrentUsage.toLocaleString()} / 8,000 ký tự (Miễn phí)`;
+                    if (userCurrentUsage >= USAGE_LIMIT) {
+                        badge.style.background = "#e74c3c"; // red
+                        badge.innerText = "Đã hết dung lượng Miễn phí";
+                    } else {
+                        badge.style.background = "#f39c12";
+                    }
+                } else {
+                    badge.style.display = "inline-block";
+                    upBtn.style.display = "none";
+                    badge.style.background = "#2ecc71";
+                    badge.innerText = userPlan === "monthly" ? "📅 Gói Tháng (Không giới hạn)" : "🔥 Gói Năm (Không giới hạn)";
+                }
+            } catch (e) { console.error(e); }
+        }
+
+        // Call on boot
+        fetchUserUsage();
+
+        async function checkLimitGuard(addedLength) {
+            if (userPlan === "free" && (userCurrentUsage + addedLength) > USAGE_LIMIT) {
+                openUpgradeModal();
+                return false;
+            }
+            return true;
+        }
+    </script>
+
+    <div class="container">
+
+        <!-- USER BAR -->
+        <div
+            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <span>Xin chào, <b id="username"></b></span>
+                <span id="usageBadge"
+                    style="background:#f39c12; padding:5px 10px; border-radius:15px; font-size:12px; font-weight:bold; color:#fff; display:none;">
+                    Đã dùng: 0 / 8,000 (Miễn phí)
+                </span>
+                <button id="upgradeBtn"
+                    style="background:#e74c3c; color:white; border:none; padding:5px 15px; border-radius:15px; cursor:pointer; font-weight:bold; font-size:12px; display:none; box-shadow:0 2px 5px rgba(0,0,0,0.2);"
+                    onclick="openUpgradeModal()">💎 Nâng cấp</button>
+            </div>
+            <div>
+                <button onclick="window.location.href='profile.html'" class="primary">👤 Hồ sơ</button>
+                <button onclick="goAdmin()" class="secondary" id="adminBtn" style="display:none;">⚙ Admin</button>
+                <button onclick="logout()" class="danger">Đăng xuất</button>
+            </div>
+        </div>
+
+        <h2>🔊 ĐỒ ÁN 2 - CHUYỂN ĐỔI NGÔN NGỮ THÀNH VĂN BẢN</h2>
+
+        <button onclick="toggleDarkMode()" class="secondary">🌙 Dark Mode</button>
+
+        <br><br>
+
+        <div style="margin-bottom: 10px;">
+            <label style="font-weight:bold; font-size: 16px;">Ngôn ngữ nguồn</label>
+            <select id="sourceLang"
+                style="font-weight:bold; display:block; width: 100%; margin-top:5px; margin-bottom:10px;"></select>
+        </div>
+
+        <textarea id="text" placeholder="Nhập nội dung cần dịch hoặc tải file lên..."
+            style="height: 150px; font-size: 16px;"></textarea>
+
+        <div
+            style="display:flex; justify-content:space-between; align-items:center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+            <p style="margin:0; font-size:14px; font-weight: bold;">Ký tự: <span id="charCount">0</span></p>
+            <div style="display:flex; gap: 5px; flex-wrap: wrap;">
+                <label for="fileUpload" class="secondary"
+                    style="margin:0; cursor:pointer; padding:10px 15px; border-radius:6px; display:flex; align-items:center;"
+                    title="Tải file lên để đọc nội dung">📁 Upload File</label>
+                <input type="file" id="fileUpload" accept=".txt,.pdf,.doc,.docx" style="display:none;"
+                    onchange="handleFileUpload(event)">
+
+                <button onclick="startRecognition()" class="secondary" style="margin:0;" title="Ghi âm bằng Micro">🎤
+                    Ghi âm</button>
+                <button onclick="clearText()" class="danger" style="margin:0; padding:5px 15px;"
+                    title="Xóa toàn bộ nội dung">❌ Xóa</button>
+                <button onclick="speakText()" class="primary" style="margin:0;" title="Phát giọng nói">🔊 Nghe</button>
+            </div>
+        </div>
+
+        <hr style="margin: 20px 0; border:1px solid #ddd;">
+
+        <div style="margin-bottom: 10px;">
+            <label style="font-weight:bold; font-size: 16px;">Dịch thuật:</label>
+            <div style="display:flex; gap:10px; margin-top:5px;">
+                <select id="targetLang" style="font-weight:bold; flex: 1; margin:0;"></select>
+                <button onclick="translateText()" class="primary" style="margin:0; padding:10px 20px;">DỊCH
+                    NGAY</button>
+            </div>
+        </div>
+
+        <textarea id="translatedText" placeholder="Kết quả dịch sẽ hiện ở đây..."
+            style="height: 150px; background:#f9f9f9; font-size: 16px;" readonly></textarea>
+
+        <div style="display:flex; justify-content:flex-end; margin-top: 10px;">
+            <button onclick="speakTranslatedText()" class="primary" title="Phát bản dịch">🔊 Nghe bản dịch</button>
+        </div>
+
+        <hr style="margin: 20px 0;">
+
+        <h3>Tùy chỉnh Giọng đọc</h3>
+        <label>Chọn giọng:</label>
+        <select id="voiceSelect"></select>
+
+        <label>Tốc độ đọc:</label>
+        <input type="range" id="rate" min="0.5" max="2" step="0.1" value="1">
+
+        <br>
+        <div style="margin-top:10px;">
+            <button onclick="stopText()" class="danger">■ Dừng đọc</button>
+            <button onclick="downloadAudio()" class="secondary">⬇ Lưu file MP3</button>
+            <button onclick="exportToPDF()" class="secondary">📄 Xuất nội dung ra PDF</button>
+        </div>
+
+        <h3>Lịch sử hoạt động</h3>
+        <div class="history" id="history"></div>
+
+    </div>
+
+    <script>
+
+        let voices = [];
+        let mediaRecorder;
+        let audioChunks = [];
+
+        /* ================= DANH SÁCH NGÔN NGỮ QUỐC TẾ ================= */
+        const allLanguages = {
+            "auto": "Phát hiện ngôn ngữ (Auto)", "vi": "Tiếng Việt", "en": "Tiếng Anh",
+            "fr": "Tiếng Pháp", "es": "Tiếng Tây Ban Nha", "de": "Tiếng Đức",
+            "ja": "Tiếng Nhật", "ko": "Tiếng Hàn", "zh-CN": "Tiếng Trung (Giản thể)",
+            "zh-TW": "Tiếng Trung (Phồn thể)", "ru": "Tiếng Nga", "th": "Tiếng Thái",
+            "km": "Tiếng Khmer", "lo": "Tiếng Lào", "id": "Tiếng Indonesia",
+            "ms": "Tiếng Mã Lai", "fil": "Tiếng Philippines", "ar": "Tiếng Ả Rập",
+            "hi": "Tiếng Hindi", "it": "Tiếng Ý", "pt": "Tiếng Bồ Đào Nha",
+            "nl": "Tiếng Hà Lan", "tr": "Tiếng Thổ Nhĩ Kỳ", "sv": "Tiếng Thụy Điển",
+            "pl": "Tiếng Ba Lan", "da": "Tiếng Đan Mạch", "fi": "Tiếng Phần Lan",
+            "el": "Tiếng Hy Lạp", "cs": "Tiếng Séc", "uk": "Tiếng Ukraina",
+            "hu": "Tiếng Hungary", "ro": "Tiếng Romania", "he": "Tiếng Do Thái"
+        };
+
+        function initLanguages() {
+            const srcSelect = document.getElementById("sourceLang");
+            const tgtSelect = document.getElementById("targetLang");
+
+            for (const [code, name] of Object.entries(allLanguages)) {
+                srcSelect.add(new Option(name, code));
+                if (code !== "auto") tgtSelect.add(new Option(name, code));
+            }
+
+            // Set default
+            srcSelect.value = "auto";
+            tgtSelect.value = "vi";
+        }
+        initLanguages();
+
+        /* ================= USER SESSION ================= */
+
+        if (user) {
+            document.getElementById("username").innerText = user.email || "User";
+        }
+
+        if (role === "admin") {
+            document.getElementById("adminBtn").style.display = "inline-block";
+        }
+
+        function goAdmin() {
+            window.location.href = "admin.html";
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = "login.html";
+        }
+
+        /* ================= TEXT TO SPEECH ================= */
+
+        function loadVoices() {
+            voices = speechSynthesis.getVoices();
+            const select = document.getElementById("voiceSelect");
+            select.innerHTML = "";
+            voices.forEach((voice, index) => {
+                const option = document.createElement("option");
+                option.value = index;
+                option.textContent = voice.name + " (" + voice.lang + ")";
+                select.appendChild(option);
+            });
+        }
+        speechSynthesis.onvoiceschanged = loadVoices;
+
+        document.getElementById("text").addEventListener("input", function () {
+            document.getElementById("charCount").textContent = this.value.length;
+        });
+
+        function clearText() {
+            document.getElementById("text").value = "";
+            document.getElementById("translatedText").value = "";
+            document.getElementById("charCount").textContent = "0";
+
+            // Nếu có file đang chọn thì reset luôn
+            let fileInput = document.getElementById("fileUpload");
+            if (fileInput) fileInput.value = "";
+        }
+
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const filename = file.name.toLowerCase();
+            const textElem = document.getElementById("text");
+            const charCountElem = document.getElementById("charCount");
+
+            textElem.value = "Đang đọc nội dung file... Vui lòng đợi...";
+
+            try {
+                if (filename.endsWith(".txt")) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        textElem.value = e.target.result;
+                        charCountElem.textContent = e.target.result.length;
+                    };
+                    reader.readAsText(file);
+
+                } else if (filename.endsWith(".pdf")) {
+                    // Extract text using PDF.js
+                    if (typeof pdfjsLib === 'undefined') throw new Error("Thư viện xử lý PDF chưa được tải!");
+
+                    const arrayBuffer = await file.arrayBuffer();
+                    const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+                    let fullText = "";
+                    for (let i = 1; i <= pdf.numPages; i++) {
+                        const page = await pdf.getPage(i);
+                        const textContent = await page.getTextContent();
+                        fullText += textContent.items.map(item => item.str).join(" ") + "\n";
+                    }
+                    textElem.value = fullText;
+                    charCountElem.textContent = fullText.length;
+
+                } else if (filename.endsWith(".docx") || filename.endsWith(".doc")) {
+                    // Extract text using Mammoth.js for Word
+                    if (typeof mammoth === 'undefined') throw new Error("Thư viện xử lý Word chưa được tải!");
+
+                    const arrayBuffer = await file.arrayBuffer();
+                    const result = await mammoth.extractRawText({ arrayBuffer: arrayBuffer });
+
+                    textElem.value = result.value || "Không thể nhận diện văn bản từ file Word này.";
+                    charCountElem.textContent = textElem.value.length;
+
+                } else {
+                    textElem.value = "";
+                    alert("Chỉ hỗ trợ file định dạng .txt, .pdf, .docx !");
+                }
+            } catch (err) {
+                console.error(err);
+                textElem.value = "Lỗi khi đọc file: " + err.message;
+            }
+
+            // Xóa file chọn để có thể tải lại cùng một file nếu cần
+            event.target.value = "";
+        }
+
+        async function speakText() {
+            const text = document.getElementById("text").value;
+            if (text.trim() === "") return alert("Vui lòng nhập nội dung!");
+
+            if (!(await checkLimitGuard(text.length))) return;
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            const voiceSelectObj = document.getElementById("voiceSelect");
+            if (voiceSelectObj.value) {
+                utterance.voice = voices[voiceSelectObj.value];
+            }
+
+            // Nếu là auto detect thì gán ngôn ngữ mặc định nếu có
+            const srcLang = document.getElementById("sourceLang").value;
+            if (srcLang !== "auto") utterance.lang = srcLang;
+
+            utterance.rate = document.getElementById("rate").value;
+
+            speechSynthesis.speak(utterance);
+            saveHistory(text, "tts");
+        }
+
+        function stopText() {
+            speechSynthesis.cancel();
+        }
+
+        /* ================= DỊCH VĂN BẢN (GOOGLE TRANSLATE UNOFFICIAL API) ================= */
+
+        async function translateText() {
+            const source = document.getElementById("text").value;
+            if (!source.trim()) return alert("Vui lòng nhập nội dung để dịch!");
+
+            if (!(await checkLimitGuard(source.length))) return;
+
+            const fromLang = document.getElementById("sourceLang").value;
+            const toLang = document.getElementById("targetLang").value;
+
+            document.getElementById("translatedText").value = "Đang dịch...";
+
+            try {
+                // Dùng Google Translate API (như Google Dịch thực tế, dịch toàn cầu)
+                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${fromLang}&tl=${toLang}&dt=t&q=${encodeURIComponent(source)}`;
+                const res = await fetch(url);
+                const data = await res.json();
+
+                let translated = "";
+                if (data && data[0]) {
+                    data[0].forEach(item => {
+                        if (item[0]) translated += item[0];
+                    });
+                }
+
+                document.getElementById("translatedText").value = translated;
+                saveHistory("Dịch: " + translated, "translate");
+            } catch (err) {
+                document.getElementById("translatedText").value = "Lỗi dịch!";
+                alert("Lỗi kết nối dịch thuật: " + err.message);
+            }
+        }
+
+        async function speakTranslatedText() {
+            const text = document.getElementById("translatedText").value;
+            if (text.trim() === "" || text === "Đang dịch..." || text === "Lỗi dịch!") return alert("Chưa có kết quả dịch!");
+
+            if (!(await checkLimitGuard(text.length))) return;
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            const toLang = document.getElementById("targetLang").value;
+
+            // Xử lý mã ngôn ngữ cho chuẩn (VD: zh-CN -> zh-CN, vi -> vi-VN)
+            let langCode = toLang;
+            if (toLang === "vi") langCode = "vi-VN";
+            if (toLang === "en") langCode = "en-US";
+            utterance.lang = langCode;
+
+            // Cố gắng tìm giọng phù hợp trong danh sách có sẵn của thiết bị
+            let selectedVoice = voices.find(v => v.lang.startsWith(langCode) || v.lang.startsWith(toLang));
+            if (selectedVoice) utterance.voice = selectedVoice;
+
+            utterance.rate = document.getElementById("rate").value;
+
+            speechSynthesis.speak(utterance);
+            saveHistory("Phát dịch: " + text, "tts");
+        }
+
+        /* ================= LỊCH SỬ THEO USER & SYNC ================= */
+
+        async function saveHistory(text, type = "tts") {
+            let key = "ttsHistory_" + (user?.email || "guest");
+            let history = JSON.parse(localStorage.getItem(key)) || [];
+            history.unshift(`[${type.toUpperCase()}] ` + text);
+            if (history.length > 5) history.pop();
+            localStorage.setItem(key, JSON.stringify(history));
+            displayHistory();
+
+            // Đồng bộ dữ liệu lịch sử/thống kê về server
+            if (token) {
+                try {
+                    await fetch("http://localhost:5000/api/history", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + token
+                        },
+                        body: JSON.stringify({ text, type })
+                    });
+                    fetchUserUsage(); // Update quota after saving history
+                } catch (error) {
+                    console.error("Lỗi đồng bộ lịch sử: ", error);
+                }
+            }
+        }
+
+        function displayHistory() {
+            let key = "ttsHistory_" + (user?.email || "guest");
+            let history = JSON.parse(localStorage.getItem(key)) || [];
+            const historyDiv = document.getElementById("history");
+            historyDiv.innerHTML = "";
+            history.forEach(item => {
+                const p = document.createElement("p");
+                p.textContent = item;
+                historyDiv.appendChild(p);
+            });
+        }
+        displayHistory();
+
+        /* ================= DARK MODE ================= */
+
+        function toggleDarkMode() {
+            document.body.classList.toggle("dark");
+        }
+
+        /* ================= LƯU MP3 ================= */
+
+        async function downloadAudio() {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            audioChunks = [];
+
+            mediaRecorder.ondataavailable = e => {
+                audioChunks.push(e.data);
+            };
+
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(audioChunks, { type: "audio/mp3" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "tts-audio.mp3";
+                a.click();
+            };
+
+            mediaRecorder.start();
+            speakText();
+
+            setTimeout(() => {
+                mediaRecorder.stop();
+            }, 5000);
+        }
+
+        /* ================= LƯU PDF ================= */
+
+        function exportToPDF() {
+            const originalText = document.getElementById("text").value;
+            const translatedText = document.getElementById("translatedText").value;
+
+            if (!originalText && !translatedText) return alert("Không có gì để xuất PDF!");
+
+            const content = document.createElement("div");
+            content.style.padding = "20px";
+            content.innerHTML = `
+                <h2>Nội dung Văn bản</h2>
+                <p><strong>Gốc:</strong></p>
+                <p style="white-space: pre-wrap;">${originalText}</p>
+                <hr>
+                <p><strong>Bản dịch:</strong></p>
+                <p style="white-space: pre-wrap;">${translatedText}</p>
+            `;
+
+            saveHistory("Đã xuất PDF văn bản dài " + originalText.length + " ký tự", "pdf");
+
+            html2pdf().set({
+                margin: 10,
+                filename: 'output.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            }).from(content).save();
+        }
+
+        /* ================= SPEECH TO TEXT ================= */
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (SpeechRecognition) {
+            const recognition = new SpeechRecognition();
+            // Đặt các thuộc tính tĩnh để hỗ trợ ghi âm dài/ngắn tùy ý
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            let isRecording = false;
+
+            window.startRecognition = function () {
+                const btn = document.querySelector("button[onclick='startRecognition()']");
+
+                if (isRecording) {
+                    recognition.stop();
+                    return;
+                }
+                const srcLangBox = document.getElementById("sourceLang");
+                const currentLang = srcLangBox ? srcLangBox.value : "vi";
+
+                // Bản đồ mã ngôn ngữ chuẩn BCP-47 cho nhận diện giọng nói
+                const langMap = {
+                    "vi": "vi-VN", "en": "en-US", "fr": "fr-FR", "es": "es-ES",
+                    "de": "de-DE", "ja": "ja-JP", "ko": "ko-KR", "zh-CN": "zh-CN",
+                    "zh-TW": "zh-TW", "ru": "ru-RU", "th": "th-TH", "km": "km-KH",
+                    "lo": "lo-LA", "id": "id-ID", "ms": "ms-MY", "fil": "fil-PH",
+                    "ar": "ar-SA", "hi": "hi-IN", "it": "it-IT", "pt": "pt-PT",
+                    "nl": "nl-NL", "tr": "tr-TR", "sv": "sv-SE", "pl": "pl-PL",
+                    "da": "da-DK", "fi": "fi-FI", "el": "el-GR", "cs": "cs-CZ",
+                    "uk": "uk-UA", "hu": "hu-HU", "ro": "ro-RO", "he": "he-IL"
+                };
+
+                if (currentLang === "auto") {
+                    recognition.lang = "vi-VN"; // Fallback
+                    alert("Chế độ 'Phát hiện ngôn ngữ (Auto)' không tự động nhận dạng Micro. Hệ thống tạm thời tự động nghe Tiếng Việt.");
+                } else {
+                    recognition.lang = langMap[currentLang] || currentLang;
+                }
+
+                recognition.start();
+                isRecording = true;
+                if (btn) {
+                    btn.innerHTML = "🛑 Dừng Ghi âm";
+                    btn.classList.replace("secondary", "danger");
+                }
+            }
+
+            recognition.onresult = function (event) {
+                let final_transcript = '';
+
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        final_transcript += event.results[i][0].transcript + " ";
+                    }
+                }
+
+                if (final_transcript) {
+                    document.getElementById("text").value += final_transcript;
+                    document.getElementById("charCount").textContent = document.getElementById("text").value.length;
+                }
+            };
+
+            recognition.onend = function () {
+                isRecording = false;
+                const btn = document.querySelector("button[onclick='startRecognition()']");
+                if (btn) {
+                    btn.innerHTML = "🎤 Ghi âm";
+                    btn.classList.replace("danger", "secondary");
+                }
+            };
+
+            recognition.onerror = function (event) {
+                alert("Lỗi nhận diện: " + event.error);
+            };
+        } else {
+            alert("Trình duyệt không hỗ trợ Speech Recognition!");
+        }
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Đăng ký | TTS AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",sans-serif;}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#667eea,#764ba2);
+}
+
+.container{
+width:400px;
+padding:40px;
+border-radius:20px;
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(15px);
+box-shadow:0 20px 50px rgba(0,0,0,0.3);
+color:white;
+}
+
+h2{text-align:center;margin-bottom:25px;}
+
+.input-group{position:relative;margin-bottom:20px;}
+
+.input-group input{
+width:100%;
+padding:12px 40px;
+border:none;
+border-radius:10px;
+outline:none;
+}
+
+.input-group i{
+position:absolute;
+top:50%;
+transform:translateY(-50%);
+left:12px;
+color:#666;
+}
+
+.toggle-password{
+position:absolute;
+right:12px;
+top:50%;
+transform:translateY(-50%);
+cursor:pointer;
+color:#666;
+}
+
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:10px;
+background:white;
+color:#764ba2;
+font-weight:bold;
+cursor:pointer;
+}
+
+.login-link{
+text-align:center;
+margin-top:15px;
+font-size:14px;
+}
+
+.login-link a{
+color:white;
+text-decoration:underline;
+}
+
+.error{
+color:#ffcccc;
+font-size:13px;
+margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>✨ Tạo tài khoản</h2>
+
+<div class="error" id="errorMsg"></div>
+
+<form id="registerForm">
+
+<div class="input-group">
+<i class="fa fa-user"></i>
+<input type="text" id="name" placeholder="Họ và tên" required>
+</div>
+
+<div class="input-group">
+<i class="fa fa-envelope"></i>
+<input type="email" id="email" placeholder="Email" required>
+</div>
+
+<div class="input-group">
+<i class="fa fa-lock"></i>
+<input type="password" id="password" placeholder="Mật khẩu" required>
+<i class="fa fa-eye toggle-password" onclick="togglePassword('password', this)"></i>
+</div>
+
+<div class="input-group">
+<i class="fa fa-lock"></i>
+<input type="password" id="confirmPassword" placeholder="Xác nhận mật khẩu" required>
+<i class="fa fa-eye toggle-password" onclick="togglePassword('confirmPassword', this)"></i>
+</div>
+
+<button type="submit">Đăng ký</button>
+
+</form>
+
+<div class="login-link">
+Đã có tài khoản? <a href="login.html">Đăng nhập</a>
+</div>
+</div>
+
+<script>
+
+function togglePassword(id, icon){
+const input=document.getElementById(id);
+
+if(input.type==="password"){
+input.type="text";
+icon.classList.remove("fa-eye");
+icon.classList.add("fa-eye-slash");
+}else{
+input.type="password";
+icon.classList.remove("fa-eye-slash");
+icon.classList.add("fa-eye");
+}
+}
+
+document.getElementById("registerForm").addEventListener("submit", async (e)=>{
+
+e.preventDefault();
+
+const name=document.getElementById("name").value;
+const email=document.getElementById("email").value;
+const password=document.getElementById("password").value;
+const confirmPassword=document.getElementById("confirmPassword").value;
+
+const errorMsg=document.getElementById("errorMsg");
+
+errorMsg.innerText="";
+
+if(password!==confirmPassword){
+errorMsg.innerText="❌ Mật khẩu không khớp!";
+return;
+}
+
+try{
+
+const res=await fetch("http://localhost:5000/api/register",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+email:email,
+password:password
+})
+
+});
+
+const data=await res.json();
+
+if(res.ok){
+
+alert("🎉 Đăng ký thành công!");
+window.location.href="login.html";
+
+}else{
+
+errorMsg.innerText=data.message;
+
+}
+
+}catch(err){
+
+errorMsg.innerText="❌ Không kết nối được server";
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
